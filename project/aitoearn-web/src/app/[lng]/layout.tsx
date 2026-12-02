@@ -55,6 +55,8 @@ export default async function RootLayout({
 }>) {
   const { lng } = await params
   const autoLoginToken = process.env.AUTO_LOGIN_TOKEN?.trim() || undefined
+  const emailLoginEnabled = process.env.ENABLE_EMAIL_LOGIN?.trim() === 'true'
+  const googleClientId = process.env.GOOGLE_LOGIN_CLIENT_ID?.trim() || undefined
 
   return (
     <html lang={lng} dir={dir(lng)} suppressHydrationWarning>
@@ -79,7 +81,12 @@ export default async function RootLayout({
           }}
         />
         <Script src="https://r.wdfl.co/rw.js" data-rewardful="ded70f" strategy="afterInteractive" />
-        <Providers lng={lng} autoLoginToken={autoLoginToken}>
+        <Providers
+          lng={lng}
+          autoLoginToken={autoLoginToken}
+          emailLoginEnabled={emailLoginEnabled}
+          googleClientId={googleClientId}
+        >
           {/* 全局频道管理弹框 */}
           <ChannelManager />
           <p className="hidden">Impact-Site-Verification: f9836212-462a-482f-9232-8a877970eacf</p>

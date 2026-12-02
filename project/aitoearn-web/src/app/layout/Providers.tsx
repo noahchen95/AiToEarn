@@ -8,11 +8,12 @@
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { ThemeProvider } from 'next-themes'
 import { usePathname } from 'next/navigation'
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/shallow'
 import ConfigManagerDialog from '@/app/layout/ConfigManagerDialog'
 import LoginDialog from '@/app/layout/LoginDialog'
 import SettingsModal from '@/app/layout/SettingsModal'
+import { LoginMethodsContext } from '@/app/layout/shared/loginMethods'
 import { isPublicPage } from '@/app/layout/shared/utils/routeUtils'
 import { WechatBrowserOverlay } from '@/components/common/WechatBrowserOverlay'
 import { PluginPublishingFloatButton } from '@/components/Plugin'
@@ -34,16 +35,24 @@ export function Providers({
   children,
   lng,
   autoLoginToken,
+  emailLoginEnabled = false,
+  googleClientId,
 }: {
   children: React.ReactNode
   lng: string
   autoLoginToken?: string
+  emailLoginEnabled?: boolean
+  googleClientId?: string
 }) {
   const pathname = usePathname()
   const publicRoute = isPublicPage(pathname)
   // 用于追踪是否已经在当前路由弹出过登录框，避免重复弹出
   const hasPromptedRef = useRef(false)
   const [authInitialized, setAuthInitialized] = useState(false)
+  const loginMethods = useMemo(
+    () => ({ email: emailLoginEnabled, google: Boolean(googleClientId) }),
+    [emailLoginEnabled, googleClientId],
+  )
 
   const { _hasHydrated, token } = useUserStore(
     useShallow(state => ({
@@ -106,6 +115,8 @@ export function Providers({
 
   // 拦截 @react-oauth/google 的脚本加载，添加 ?hl= 参数以设置按钮语言
   useLayoutEffect(() => {
+    if (!googleClientId)
+      return
     const hl = lng.replace('-', '_')
     const GIS_URL = 'https://accounts.google.com/gsi/client'
     const originalAppendChild = document.body.appendChild.bind(document.body)
@@ -120,29 +131,25 @@ export function Providers({
     return () => {
       document.body.appendChild = originalAppendChild
     }
-  }, [lng])
+  }, [lng, googleClientId])
+
+  const app = (
+    <LoginMethodsContext.Provider value={loginMethods}>
+      <Toaster position="top-center" richColors />
+      <NotificationCenter />
+      <PluginPublishingFloatButton />
+      <WechatBrowserOverlay />
+      <LoginDialog />
+      <ConfigManagerDialog open={configManagerOpen} onClose={closeConfigManagerDialog} />
+      <SettingsModal open={settingsVisible} onClose={closeSettings} defaultTab={settingsDefaultTab} />
+      {children}
+    </LoginMethodsContext.Provider>
+  )
 
   return (
     <PublicRouteContext.Provider value={publicRoute}>
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-        <GoogleOAuthProvider clientId="1094109734611-flskoscgp609mecqk9ablvc6i3205vqk.apps.googleusercontent.com">
-          <Toaster position="top-center" richColors />
-          {/* 专用右上角通知中心（不影响现有 toast） */}
-          <NotificationCenter />
-          <PluginPublishingFloatButton />
-          <WechatBrowserOverlay />
-          {/* 全局登录弹框 */}
-          <LoginDialog />
-          {/* 全局配置管理弹框 */}
-          <ConfigManagerDialog open={configManagerOpen} onClose={closeConfigManagerDialog} />
-          {/* 全局设置弹框 - 统一在此渲染，避免多处重复 */}
-          <SettingsModal
-            open={settingsVisible}
-            onClose={closeSettings}
-            defaultTab={settingsDefaultTab}
-          />
-          {children}
-        </GoogleOAuthProvider>
+        {googleClientId ? <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider> : app}
       </ThemeProvider>
     </PublicRouteContext.Provider>
   )

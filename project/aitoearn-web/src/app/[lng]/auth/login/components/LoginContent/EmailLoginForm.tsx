@@ -10,7 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { GoogleLogin } from '@react-oauth/google'
 import { Loader2 } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -34,6 +34,7 @@ interface EmailLoginFormProps {
   inviteCode?: string
   /** 是否显示 Google 登录 */
   showGoogleLogin?: boolean
+  showEmailLogin?: boolean
 }
 
 interface EmailLoginFormData {
@@ -46,6 +47,7 @@ export function EmailLoginForm({
   redirectUrl,
   inviteCode: inviteCodeProp,
   showGoogleLogin = true,
+  showEmailLogin = true,
 }: EmailLoginFormProps = {}) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -55,6 +57,9 @@ export function EmailLoginForm({
   const lng = useGetClientLng()
   const { countdown, isCounting, start: startCountdown } = useCountdown()
   const [sendingCode, setSendingCode] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const emailId = useId()
+  const codeId = useId()
   const googleContainerRef = useRef<HTMLDivElement>(null)
   const [googleBtnWidth, setGoogleBtnWidth] = useState(0)
 
@@ -90,6 +95,10 @@ export function EmailLoginForm({
     defaultValues: { email: '', code: '' },
   })
 
+  const showError = (code: number | string | undefined, message: string) => {
+    setActionError(Number(code) === 404 ? t('loginEndpointUnavailable') : message)
+  }
+
   /** 发送邮箱验证码 */
   const handleSendCode = async () => {
     const email = form.getValues('email')
@@ -98,6 +107,7 @@ export function EmailLoginForm({
       return
 
     setSendingCode(true)
+    setActionError('')
     try {
       const res = await sendEmailCodeApi({ mail: email })
       if (res?.code === 0) {
@@ -105,11 +115,11 @@ export function EmailLoginForm({
         startCountdown()
       }
       else {
-        toast.error(res?.message || t('codeSendFailed'))
+        showError(res?.code, res?.message || t('codeSendFailed'))
       }
     }
     catch {
-      toast.error(t('codeSendFailed'))
+      showError(undefined, t('codeSendFailed'))
     }
     finally {
       setSendingCode(false)
@@ -118,13 +128,11 @@ export function EmailLoginForm({
 
   /** 邮箱验证码登录 */
   const handleSubmit = async (data: EmailLoginFormData) => {
+    setActionError('')
     try {
       const inviteCode = inviteCodeProp ?? searchParams.get('inviteCode') ?? undefined
       const res = await emailCodeLoginApi({ mail: data.email, code: data.code, inviteCode })
-      if (!res)
-        return
-
-      if (res.code === 0 && res.data.token) {
+      if (res?.code === 0 && res.data?.token) {
         setToken(res.data.token)
         if (res.data.userInfo) {
           setUserInfo(res.data.userInfo)
@@ -134,20 +142,21 @@ export function EmailLoginForm({
           onLoginSuccess()
         }
         else {
-          router.push(redirect || '/')
+          router.push(redirect || `/${lng}`)
         }
       }
       else {
-        toast.error(res.message || t('loginFailed'))
+        showError(res?.code, res?.message || t('loginFailed'))
       }
     }
     catch {
-      toast.error(t('loginError'))
+      showError(undefined, t('loginError'))
     }
   }
 
   /** Google 登录成功 */
   const handleGoogleSuccess = async (credentialResponse: any) => {
+    setActionError('')
     try {
       const params: GoogleLoginParams = {
         clientId: credentialResponse.clientId,
@@ -155,10 +164,10 @@ export function EmailLoginForm({
       }
       const res = await googleLoginApi(params)
       if (!res) {
-        toast.error(t('googleLoginFailed'))
+        showError(undefined, t('googleLoginFailed'))
         return
       }
-      if (res.code === 0 && res.data.token) {
+      if (res.code === 0 && res.data?.token) {
         setToken(res.data.token)
         if (res.data.userInfo) {
           setUserInfo(res.data.userInfo)
@@ -168,15 +177,15 @@ export function EmailLoginForm({
           onLoginSuccess()
         }
         else {
-          router.push(redirect || '/')
+          router.push(redirect || `/${lng}`)
         }
       }
       else {
-        toast.error(res.message || t('googleLoginFailed'))
+        showError(res.code, res.message || t('googleLoginFailed'))
       }
     }
     catch {
-      toast.error(t('googleLoginFailed'))
+      showError(undefined, t('googleLoginFailed'))
     }
   }
 
@@ -190,7 +199,7 @@ export function EmailLoginForm({
               <GoogleLogin
                 key={`${lng}-${googleBtnWidth}`}
                 onSuccess={handleGoogleSuccess}
-                onError={() => toast.error(t('googleLoginFailed'))}
+                onError={() => showError(undefined, t('googleLoginFailed'))}
                 useOneTap={false}
                 theme="outline"
                 shape="rectangular"
@@ -203,76 +212,86 @@ export function EmailLoginForm({
           </div>
 
           {/* 分隔线 */}
-          <div className="my-6 flex items-center gap-4">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-sm text-muted-foreground/70">{t('or')}</span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
+          {showEmailLogin && (
+            <div className="my-6 flex items-center gap-4">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-sm text-muted-foreground/70">{t('or')}</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+          )}
         </>
       )}
 
       {/* 邮箱验证码表单 */}
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-        <div>
-          <Input
-            type="email"
-            placeholder={t('emailPlaceholder')}
-            {...form.register('email')}
-            className="h-12 rounded-xl border-input bg-background px-4 text-base placeholder:text-muted-foreground/70 focus:border-ring focus:ring-0"
-          />
-          {form.formState.errors.email && (
-            <p className="mt-1 text-xs text-destructive">
-              {form.formState.errors.email.message}
-            </p>
-          )}
-        </div>
-
-        <div className="flex gap-2">
-          <div className="flex-1">
+      {showEmailLogin && (
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+          <div>
+            <label htmlFor={emailId} className="sr-only">{t('emailLabel')}</label>
             <Input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              autoComplete="off"
-              placeholder={t('enterCode')}
-              {...form.register('code')}
+              id={emailId}
+              autoComplete="email"
+              type="email"
+              placeholder={t('emailPlaceholder')}
+              {...form.register('email')}
               className="h-12 rounded-xl border-input bg-background px-4 text-base placeholder:text-muted-foreground/70 focus:border-ring focus:ring-0"
             />
-            {form.formState.errors.code && (
+            {form.formState.errors.email && (
               <p className="mt-1 text-xs text-destructive">
-                {form.formState.errors.code.message}
+                {form.formState.errors.email.message}
               </p>
             )}
           </div>
+
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <label htmlFor={codeId} className="sr-only">{t('emailCodeLabel')}</label>
+              <Input
+                id={codeId}
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                autoComplete="one-time-code"
+                placeholder={t('enterCode')}
+                {...form.register('code')}
+                className="h-12 rounded-xl border-input bg-background px-4 text-base placeholder:text-muted-foreground/70 focus:border-ring focus:ring-0"
+              />
+              {form.formState.errors.code && (
+                <p className="mt-1 text-xs text-destructive">
+                  {form.formState.errors.code.message}
+                </p>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isCounting || sendingCode}
+              onClick={handleSendCode}
+              className="h-12 shrink-0 cursor-pointer rounded-xl px-4"
+            >
+              {sendingCode ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : isCounting ? (
+                `${countdown}s`
+              ) : (
+                t('sendCode')
+              )}
+            </Button>
+          </div>
+
           <Button
-            type="button"
-            variant="outline"
-            disabled={isCounting || sendingCode}
-            onClick={handleSendCode}
-            className="h-12 shrink-0 cursor-pointer rounded-xl px-4"
+            type="submit"
+            disabled={form.formState.isSubmitting}
+            className="h-12 w-full cursor-pointer rounded-xl text-base font-medium"
           >
-            {sendingCode ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : isCounting ? (
-              `${countdown}s`
+            {form.formState.isSubmitting ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-              t('sendCode')
+              t('login')
             )}
           </Button>
-        </div>
-
-        <Button
-          type="submit"
-          disabled={form.formState.isSubmitting}
-          className="h-12 w-full cursor-pointer rounded-xl text-base font-medium"
-        >
-          {form.formState.isSubmitting ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            t('login')
-          )}
-        </Button>
-      </form>
+        </form>
+      )}
+      {actionError && <p role="alert" className="mt-3 text-sm text-destructive">{actionError}</p>}
     </>
   )
 }

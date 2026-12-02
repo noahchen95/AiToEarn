@@ -2,7 +2,7 @@
   "seo": {
     "loginTitle": "Sign In - Access Your AI Content Workspace",
     "loginKeywords": "login, sign in, AiToEarn account, AI platform login, content creator login, social media management",
-    "loginDescription": "Sign in to your AiToEarn account to start your AI creative journey. Supports Google login and email verification code login."
+    "loginDescription": "Sign in to the AiToEarn content workspace. Available sign-in methods depend on the instance configuration."
   },
   "welcomeBack": "Sign in",
   "loginSubtitle": "Let's use AltoEarn!",
@@ -32,5 +32,11 @@
   "termsOfService": "Terms of Service",
   "and": "and",
   "privacyPolicy": "Privacy Policy",
-  "newUserPromotion": "New users get 14 days free membership!"
+  "newUserPromotion": "New users get 14 days free membership!",
+  "webLoginDisabled": "Web sign-in is not enabled on this instance. Contact your administrator.",
+  "backToHome": "Back to home",
+  "signInToContinue": "Sign in to continue.",
+  "loginEndpointUnavailable": "This instance’s sign-in endpoint is unavailable. Contact your administrator.",
+  "emailLabel": "Email address",
+  "emailCodeLabel": "Email verification code"
 }

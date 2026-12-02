@@ -1,4 +1,4 @@
-﻿/**
+/**
  * LoginDialog - 全局登录弹框组件
  * 在当前页面弹出登录表单，避免跳转到独立登录页
  */
@@ -13,12 +13,14 @@ import { useShallow } from 'zustand/shallow'
 
 import { EmailLoginForm } from '@/app/[lng]/auth/login/components/LoginContent/EmailLoginForm'
 import { useTransClient } from '@/app/i18n/client'
+import { useLoginMethods } from '@/app/layout/shared/loginMethods'
 import logo from '@/assets/images/logo.png'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 
 import { useIsMobile } from '@/hooks/useIsMobile'
-import { cn } from '@/utils/className'
+import { useGetClientLng } from '@/hooks/useSystem'
 import { useLoginDialogStore } from '@/store/login-dialog'
+import { cn } from '@/utils/className'
 
 export default function LoginDialog() {
   const { visible } = useLoginDialogStore(
@@ -34,6 +36,9 @@ export default function LoginDialog() {
 const LoginDialogContent = memo(() => {
   const router = useRouter()
   const { t } = useTransClient('login')
+  const lng = useGetClientLng()
+  const methods = useLoginMethods()
+  const canSignIn = methods.email || methods.google
   const isMobile = useIsMobile()
   const { redirectUrl, inviteCode, fromGuard, closeLoginDialog } = useLoginDialogStore(
     useShallow(state => ({
@@ -48,10 +53,10 @@ const LoginDialogContent = memo(() => {
     if (!open) {
       closeLoginDialog()
       if (fromGuard) {
-        router.push('/')
+        router.push(`/${lng}`)
       }
     }
-  }, [closeLoginDialog, fromGuard, router])
+  }, [closeLoginDialog, fromGuard, lng, router])
 
   const handleLoginSuccess = useCallback(() => {
     closeLoginDialog()
@@ -84,38 +89,48 @@ const LoginDialogContent = memo(() => {
             className="mb-4 drop-shadow-md"
           />
           <h2 className="text-xl font-semibold text-foreground">{t('welcomeBack')}</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
+          {fromGuard && canSignIn && (
+            <p className="mt-1.5 text-center text-sm text-muted-foreground">{t('signInToContinue')}</p>
+          )}
         </div>
 
         {/* 登录表单 */}
-        <div className="px-2">
-          <EmailLoginForm
-            onLoginSuccess={handleLoginSuccess}
-            redirectUrl={redirectUrl}
-            inviteCode={inviteCode}
-          />
-        </div>
+        {canSignIn ? (
+          <div className="px-2">
+            <EmailLoginForm
+              onLoginSuccess={handleLoginSuccess}
+              redirectUrl={redirectUrl}
+              inviteCode={inviteCode}
+              showEmailLogin={methods.email}
+              showGoogleLogin={methods.google}
+            />
+          </div>
+        ) : (
+          <p className="pb-2 text-center text-sm text-muted-foreground">{t('webLoginDisabled')}</p>
+        )}
 
         {/* 底部条款 */}
-        <p className="pb-2 text-center text-xs text-muted-foreground/70">
-          {t('termsText')}
-          {' '}
-          <Link
-            href="/websit/terms-of-service"
-            className="text-muted-foreground underline hover:text-foreground"
-          >
-            {t('termsOfService')}
-          </Link>
-          {' '}
-          {t('and')}
-          {' '}
-          <Link
-            href="/websit/privacy-policy"
-            className="text-muted-foreground underline hover:text-foreground"
-          >
-            {t('privacyPolicy')}
-          </Link>
-        </p>
+        {canSignIn && (
+          <p className="pb-2 text-center text-xs text-muted-foreground/70">
+            {t('termsText')}
+            {' '}
+            <Link
+              href={`/${lng}/websit/terms-of-service`}
+              className="text-muted-foreground underline hover:text-foreground"
+            >
+              {t('termsOfService')}
+            </Link>
+            {' '}
+            {t('and')}
+            {' '}
+            <Link
+              href={`/${lng}/websit/privacy-policy`}
+              className="text-muted-foreground underline hover:text-foreground"
+            >
+              {t('privacyPolicy')}
+            </Link>
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   )

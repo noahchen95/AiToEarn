@@ -2,7 +2,7 @@
   "seo": {
     "loginTitle": "Anmelden - Zugang zu Ihrem KI-Content-Arbeitsbereich",
     "loginKeywords": "Anmelden, Login, AiToEarn-Konto, KI-Plattform-Login, Creator-Login, Social-Media-Management",
-    "loginDescription": "Melden Sie sich bei Ihrem AiToEarn-Konto an, um Ihre KI-Kreativreise zu beginnen. Unterstützt Google-Anmeldung und E-Mail-Bestätigungscode."
+    "loginDescription": "Melden Sie sich bei AiToEarn an. Die verfügbaren Anmeldemethoden hängen von der Konfiguration ab."
   },
   "welcomeBack": "Anmelden",
   "loginSubtitle": "Lass uns AltoEarn nutzen!",
@@ -32,5 +32,11 @@
   "termsOfService": "Nutzungsbedingungen",
   "and": "und",
   "privacyPolicy": "Datenschutzrichtlinie zu",
-  "newUserPromotion": "Neue Benutzer erhalten 14 Tage kostenlose Mitgliedschaft!"
+  "newUserPromotion": "Neue Benutzer erhalten 14 Tage kostenlose Mitgliedschaft!",
+  "webLoginDisabled": "Die Webanmeldung ist für diese Instanz nicht aktiviert. Wenden Sie sich an die Administration.",
+  "backToHome": "Zur Startseite",
+  "signInToContinue": "Melden Sie sich an, um fortzufahren.",
+  "loginEndpointUnavailable": "Der Anmeldedienst dieser Instanz ist nicht verfügbar. Wenden Sie sich an die Administration.",
+  "emailLabel": "E-Mail-Adresse",
+  "emailCodeLabel": "E-Mail-Bestätigungscode"
 }

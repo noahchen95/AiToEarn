@@ -1,7 +1,7 @@
 {
   "seo": {
     "loginTitle": "Connexion - Accédez à votre espace de création IA",
-    "loginDescription": "Connectez-vous à votre compte AiToEarn pour commencer votre voyage créatif avec l'IA. Supporte la connexion Google et par code de vérification e-mail.",
+    "loginDescription": "Connectez-vous à AiToEarn. Les méthodes de connexion disponibles dépendent de la configuration de l’instance.",
     "loginKeywords": "connexion, se connecter, compte AiToEarn, connexion plateforme IA, connexion créateur, gestion réseaux sociaux"
   },
   "welcomeBack": "Se connecter",
@@ -32,5 +32,11 @@
   "termsOfService": "Conditions d'utilisation",
   "and": "et",
   "privacyPolicy": "Politique de confidentialité",
-  "newUserPromotion": "Les nouveaux utilisateurs bénéficient de 14 jours d'abonnement gratuit !"
+  "newUserPromotion": "Les nouveaux utilisateurs bénéficient de 14 jours d'abonnement gratuit !",
+  "webLoginDisabled": "La connexion web n’est pas activée sur cette instance. Contactez votre administrateur.",
+  "backToHome": "Retour à l’accueil",
+  "signInToContinue": "Connectez-vous pour continuer.",
+  "loginEndpointUnavailable": "Le service de connexion de cette instance est indisponible. Contactez votre administrateur.",
+  "emailLabel": "Adresse e-mail",
+  "emailCodeLabel": "Code de vérification par e-mail"
 }

@@ -374,11 +374,15 @@ AiToEarn 兼容所有支持 MCP 协议的 AI 助手。**根据 API Key 来源选
 ```bash
 git clone https://github.com/yikart/AiToEarn.git
 cd AiToEarn
-# 启动前按 DOCKER_DEPLOYMENT_CN.md 配置必填认证密钥，并导出 JWT_SECRET。
+# 启动前按下方部署文档配置必填认证密钥，并导出 JWT_SECRET。
 docker compose up -d
 ```
 
 启动后访问 **<http://localhost:8080>**。
+
+**本地试用与公网部署不同。** 默认 Compose 通过共享自动登录账号启动，适合受信任的本地试用；不要直接把它反向代理到公网。公开入口应禁用 `AUTO_LOGIN_TOKEN`，并另行部署和验证登录服务。开源后端没有提供邮箱验证码和 Google 网页登录接口，添加 SMTP 配置或开启前端开关不会补齐这些接口。
+
+如果自定义后端已实现登录，按实际支持的方式在 `aitoearn-web` 容器的运行时环境设置：邮箱验证码用 `ENABLE_EMAIL_LOGIN=true`（需要 `POST /api/login/mail` 和 `POST /api/login/mail/verify`）；Google 登录用 `GOOGLE_LOGIN_CLIENT_ID`（需要 `POST /api/login/google`，且 OAuth 客户端和后端校验配置须匹配）。没有配置时，登录页和弹窗会提示联系部署管理员。
 
 **强烈建议配置 Relay**——借用官方凭据完成抖音、小红书、TikTok 等社交平台的 OAuth 授权，无需自行申请开发者账号。Relay、AI 模型服务商、生产环境、存储等完整部署指南见 [Docker 部署文档](https://docs.aitoearn.ai/zh/use/installer)。
 

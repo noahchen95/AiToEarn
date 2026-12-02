@@ -12,7 +12,9 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
 import { useTransClient } from '@/app/i18n/client'
+import { useLoginMethods } from '@/app/layout/shared/loginMethods'
 import logo from '@/assets/images/logo.png'
+import { useGetClientLng } from '@/hooks/useSystem'
 import { useUserStore } from '@/store/user'
 
 import { EmailLoginForm } from './EmailLoginForm'
@@ -27,13 +29,17 @@ export default function LoginContent() {
   const router = useRouter()
   const { token, _hasHydrated } = useUserStore()
   const { t } = useTransClient('login')
+  const lng = useGetClientLng()
+  const home = `/${lng}`
+  const methods = useLoginMethods()
+  const canSignIn = methods.email || methods.google
 
   // 已登录用户重定向
   useEffect(() => {
     if (_hasHydrated && token) {
-      router.replace('/')
+      router.replace(home)
     }
-  }, [_hasHydrated, token, router])
+  }, [_hasHydrated, token, router, home])
 
   // 在 hydration 完成前或已登录时显示空白（避免闪烁）
   if (!_hasHydrated || token) {
@@ -54,7 +60,7 @@ export default function LoginContent() {
       {/* 左上角 Logo */}
       <div className="absolute left-6 top-6 z-20">
         <Link
-          href="/"
+          href={home}
           className="flex items-center gap-2 text-foreground no-underline hover:opacity-80 transition-opacity"
         >
           <Image src={logo} alt="AiToEarn" width={28} height={28} />
@@ -74,7 +80,7 @@ export default function LoginContent() {
           {/* 中心 Logo */}
           <div className="mb-8 flex flex-col items-center">
             <Link
-              href="/"
+              href={home}
               className="mb-6 flex h-20 w-20 items-center justify-center hover:opacity-80 transition-opacity"
             >
               <Image
@@ -86,33 +92,42 @@ export default function LoginContent() {
               />
             </Link>
             <h1 className="text-2xl font-semibold text-foreground">{t('welcomeBack')}</h1>
-            <p className="mt-2 text-muted-foreground">{t('loginSubtitle')}</p>
+
           </div>
 
           {/* 登录表单 */}
-          <EmailLoginForm />
+          {canSignIn
+            ? <EmailLoginForm showEmailLogin={methods.email} showGoogleLogin={methods.google} />
+            : (
+                <div className="space-y-4 text-center">
+                  <p className="text-sm text-muted-foreground">{t('webLoginDisabled')}</p>
+                  <Link href={home} className="text-sm text-primary underline">{t('backToHome')}</Link>
+                </div>
+              )}
         </motion.div>
 
         {/* 底部条款 */}
-        <p className="mt-10 text-center text-xs text-muted-foreground/70">
-          {t('termsText')}
-          {' '}
-          <Link
-            href="/websit/terms-of-service"
-            className="text-muted-foreground underline hover:text-foreground"
-          >
-            {t('termsOfService')}
-          </Link>
-          {' '}
-          {t('and')}
-          {' '}
-          <Link
-            href="/websit/privacy-policy"
-            className="text-muted-foreground underline hover:text-foreground"
-          >
-            {t('privacyPolicy')}
-          </Link>
-        </p>
+        {canSignIn && (
+          <p className="mt-10 text-center text-xs text-muted-foreground/70">
+            {t('termsText')}
+            {' '}
+            <Link
+              href={`/${lng}/websit/terms-of-service`}
+              className="text-muted-foreground underline hover:text-foreground"
+            >
+              {t('termsOfService')}
+            </Link>
+            {' '}
+            {t('and')}
+            {' '}
+            <Link
+              href={`/${lng}/websit/privacy-policy`}
+              className="text-muted-foreground underline hover:text-foreground"
+            >
+              {t('privacyPolicy')}
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   )

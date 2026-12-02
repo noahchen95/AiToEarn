@@ -5,12 +5,12 @@ import http from '@/utils/request'
 
 /** 发送邮箱验证码 */
 export function sendEmailCodeApi(data: SendEmailCodeParams) {
-  return http.post<null>('login/mail', data)
+  return http.post<null>('login/mail', data, true)
 }
 
 /** 邮箱验证码登录 */
 export function emailCodeLoginApi(data: EmailCodeLoginParams) {
-  return http.post<CodeLoginResponse>('login/mail/verify', data)
+  return http.post<CodeLoginResponse>('login/mail/verify', data, true)
 }
 
 /** 发送手机验证码 */
@@ -45,5 +45,5 @@ export function updateUserInfoApi(data: UpdateUserInfoParams) {
  * 使用 Google 凭证登录用户。
  */
 export function googleLoginApi(data: GoogleLoginParams) {
-  return http.post<LoginResponse>('login/google', data)
+  return http.post<LoginResponse>('login/google', data, true)
 }

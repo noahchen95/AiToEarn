@@ -2,7 +2,7 @@
   "seo": {
     "loginTitle": "登录 - 进入您的AI内容创作工作台",
     "loginKeywords": "登录, 注册, AiToEarn账号, AI平台登录, 创作者登录, 社媒管理登录",
-    "loginDescription": "登录 AiToEarn 账户，开始您的 AI 创作之旅。支持手机验证码登录和邮箱验证码登录。"
+    "loginDescription": "登录 AiToEarn 内容创作工作台。可用的登录方式取决于实例配置。"
   },
   "welcomeBack": "登录",
   "loginSubtitle": "用AI，赚点钱",
@@ -32,5 +32,11 @@
   "termsOfService": "服务条款",
   "and": "和",
   "privacyPolicy": "隐私政策",
-  "newUserPromotion": "新用户登录就送14天会员，免费用！"
+  "newUserPromotion": "新用户登录就送14天会员，免费用！",
+  "webLoginDisabled": "此实例未启用网页登录，请联系部署管理员。",
+  "backToHome": "返回首页",
+  "signInToContinue": "请登录后继续。",
+  "loginEndpointUnavailable": "此实例的登录接口不可用，请联系部署管理员。",
+  "emailLabel": "邮箱地址",
+  "emailCodeLabel": "邮箱验证码"
 }
