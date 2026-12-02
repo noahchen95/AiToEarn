@@ -1,5 +1,6 @@
 {
   "dropToUpload": "松手上传文件",
+  "backToTop": "回到顶部",
   "announcement": {
     "text": "AiToEarn 使用 Agent 来完成你所有的内容需求，期间会调用大量工具，执行时间会稍久，您可以随时退出，稍后再来查看任务的完成情况。"
   },

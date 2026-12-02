@@ -162,7 +162,8 @@ export const useCalendarTiming = create(
     {
       ...getStore(),
     },
-    (set, get, storeApi) => {
+    (set, get) => {
+      let latestListRequest = 0
       const methods = {
         setCalendarCallWidth(calendarCallWidth: number) {
           set({ calendarCallWidth })
@@ -203,6 +204,7 @@ export const useCalendarTiming = create(
         // 获取发布记录数据
         // dateRange: 可选的日期范围参数，用于周视图场景
         async getPubRecord(options?: CalendarTimingQueryOptions) {
+          const requestId = ++latestListRequest
           const { status, dateRange } = options || {}
           set({ lastQueryOptions: options })
 
@@ -242,7 +244,9 @@ export const useCalendarTiming = create(
             }
 
             const res = await getChannelPublishRecordsApi(requestParams)
-            methods.setListLoading(false)
+            if (requestId !== latestListRequest) {
+              return
+            }
             const records = getPublishRecordList(res?.data)
 
             // 检查响应数据是否有效
@@ -283,9 +287,16 @@ export const useCalendarTiming = create(
             methods.queryPubTask()
           }
           catch (error) {
+            if (requestId !== latestListRequest) {
+              return
+            }
             console.error('获取发布记录数据时发生错误:', error)
-            methods.setListLoading(false)
             methods.setRecordMap(new Map())
+          }
+          finally {
+            if (requestId === latestListRequest) {
+              methods.setListLoading(false)
+            }
           }
         },
 
@@ -356,6 +367,7 @@ export const useCalendarTiming = create(
         },
 
         clear() {
+          latestListRequest++
           set({
             ...getStore(),
           })

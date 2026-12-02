@@ -10,7 +10,6 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useAgentStore } from '@/store/agent'
-import { cn } from '@/utils/className'
 import { toast } from '@/utils/ui/toast'
 import { useTransClient } from '../../i18n/client'
 import AgentFeatures from './components/AgentFeatures'
@@ -18,6 +17,40 @@ import EcosystemDiagram from './components/EcosystemDiagram'
 import { HomeChat } from './components/HomeChat'
 import PromptGallery from './components/PromptGallery'
 import TaskPreview from './components/TaskPreview'
+
+function BackToTop({ label }: { label: string }) {
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    const mainContent = document.getElementById('main-content')
+    if (!mainContent)
+      return
+
+    const handleScroll = () => setIsVisible(mainContent.scrollTop > 400)
+    handleScroll()
+    mainContent.addEventListener('scroll', handleScroll, { passive: true })
+    return () => mainContent.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  if (!isVisible)
+    return null
+
+  const scrollToTop = () => {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    document.getElementById('main-content')?.scrollTo({ top: 0, behavior })
+  }
+
+  return (
+    <Button
+      size="icon"
+      onClick={scrollToTop}
+      className="fixed bottom-24 right-8 z-50 w-12 h-12 rounded-full shadow-sm md:bottom-8"
+      aria-label={label}
+    >
+      <ArrowUp className="w-5 h-5" />
+    </Button>
+  )
+}
 
 export function AiSocialPageContent() {
   const { t } = useTransClient('home')
@@ -65,46 +98,6 @@ export function AiSocialPageContent() {
       homeChatRef.current?.handleFileDrop(files)
     }
   }, [])
-
-  /**
-   * 回到顶部按钮组件
-   * @param position 按钮位置，'left' 或 'right'
-   */
-  function BackToTop({ position = 'left' }: { position?: 'left' | 'right' }) {
-    const [isVisible, setIsVisible] = useState(false)
-
-    // 监听滚动显示/隐藏按钮
-    useEffect(() => {
-      const handleScroll = () => {
-        // 滚动超过 400px 显示按钮
-        setIsVisible(window.scrollY > 400)
-      }
-
-      window.addEventListener('scroll', handleScroll, { passive: true })
-      return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
-
-    // 点击回到顶部
-    const scrollToTop = useCallback(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }, [])
-
-    return (
-      <Button
-        size="icon"
-        onClick={scrollToTop}
-        className={cn(
-          'fixed bottom-8 z-50 w-12 h-12 rounded-full',
-          'shadow-lg transition-all duration-300 transform',
-          position === 'left' ? 'left-8' : 'right-8',
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none',
-        )}
-        aria-label="Back to top"
-      >
-        <ArrowUp className="w-5 h-5" />
-      </Button>
-    )
-  }
 
   const [appliedPrompt, setAppliedPrompt] = useState<string>('')
   const [appliedMaterials, setAppliedMaterials] = useState<string[]>([])
@@ -222,7 +215,7 @@ export function AiSocialPageContent() {
       <EcosystemDiagram />
 
       {/* 回到顶部按钮 - 右侧 */}
-      <BackToTop position="right" />
+      <BackToTop label={t('backToTop')} />
     </div>
   )
 }

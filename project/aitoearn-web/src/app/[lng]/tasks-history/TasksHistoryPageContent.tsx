@@ -38,6 +38,7 @@ export function TasksHistoryPageContent() {
   const [searchKeyword, setSearchKeyword] = useState('')
   const [favoriteOnly, setFavoriteOnly] = useState(false)
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const latestRequestRef = useRef(0)
 
   // 每页 16 条
   const pageSize = 16
@@ -50,6 +51,11 @@ export function TasksHistoryPageContent() {
   /** 加载任务列表（分页） */
   const loadTasks = useCallback(
     async (pageNum: number, keyword?: string, onlyFavorites?: boolean) => {
+      if (debounceTimerRef.current !== null) {
+        clearTimeout(debounceTimerRef.current)
+        debounceTimerRef.current = null
+      }
+      const requestId = ++latestRequestRef.current
       setIsLoading(true)
       try {
         const result = await agentApi.getTaskList({
@@ -58,7 +64,7 @@ export function TasksHistoryPageContent() {
           keyword: keyword?.trim() || undefined,
           favoriteOnly: onlyFavorites || undefined,
         })
-        if (result && result.code === 0 && result.data) {
+        if (requestId === latestRequestRef.current && result?.code === 0 && result.data) {
           const newTasks = result.data.list || []
           setTasks(newTasks)
           setTotal(result.data.total || 0)
@@ -66,11 +72,15 @@ export function TasksHistoryPageContent() {
         }
       }
       catch (error) {
-        console.error('Load task list failed:', error)
-        toast.error(t('message.error'))
+        if (requestId === latestRequestRef.current) {
+          console.error('Load task list failed:', error)
+          toast.error(t('message.error'))
+        }
       }
       finally {
-        setIsLoading(false)
+        if (requestId === latestRequestRef.current) {
+          setIsLoading(false)
+        }
       }
     },
     [pageSize, t],
@@ -79,11 +89,19 @@ export function TasksHistoryPageContent() {
   /** 初始加载 */
   useEffect(() => {
     loadTasks(1, searchKeyword, favoriteOnly)
+    return () => {
+      if (debounceTimerRef.current !== null) {
+        clearTimeout(debounceTimerRef.current)
+      }
+      latestRequestRef.current++
+    }
   }, [])
 
   /** 搜索防抖处理 */
   const handleSearchChange = (value: string) => {
     setSearchKeyword(value)
+    // 输入变化时立即使旧请求失效，不等待防抖结束。
+    latestRequestRef.current++
 
     // 清除之前的定时器
     if (debounceTimerRef.current) {
@@ -99,9 +117,6 @@ export function TasksHistoryPageContent() {
   /** 清除搜索 */
   const handleClearSearch = () => {
     setSearchKeyword('')
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current)
-    }
     loadTasks(1, '', favoriteOnly)
   }
 
@@ -116,9 +131,6 @@ export function TasksHistoryPageContent() {
   const handleClearFilters = () => {
     setSearchKeyword('')
     setFavoriteOnly(false)
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current)
-    }
     loadTasks(1, '', false)
   }
 

@@ -58,6 +58,7 @@ export default function ChatDetailPage() {
 
   // 收藏状态（乐观更新）
   const [isFavorited, setIsFavorited] = useState(false)
+  const [isFavoriteLoading, setIsFavoriteLoading] = useState(false)
 
   // 编辑标题状态
   const [editTitleOpen, setEditTitleOpen] = useState(false)
@@ -290,22 +291,29 @@ export default function ChatDetailPage() {
    * 收藏切换 - 乐观更新
    */
   const handleFavoriteToggle = useCallback(async () => {
+    if (isFavoriteLoading)
+      return
+
     const newValue = !isFavorited
+    setIsFavoriteLoading(true)
     setIsFavorited(newValue) // 先更新 UI
 
     try {
-      if (newValue) {
-        await agentApi.favoriteTask(taskId)
-      }
-      else {
-        await agentApi.unfavoriteTask(taskId)
+      const result = newValue
+        ? await agentApi.favoriteTask(taskId)
+        : await agentApi.unfavoriteTask(taskId)
+      if (result?.code !== 0) {
+        throw new Error(result?.message)
       }
     }
     catch {
       setIsFavorited(!newValue) // 失败回滚
       toast.error(t('message.error'))
     }
-  }, [isFavorited, taskId, t])
+    finally {
+      setIsFavoriteLoading(false)
+    }
+  }, [isFavoriteLoading, isFavorited, taskId, t])
 
   /**
    * 保存标题 - 乐观更新
@@ -342,6 +350,7 @@ export default function ChatDetailPage() {
         taskId={taskId}
         rating={task?.rating ?? null}
         isFavorited={isFavorited}
+        isFavoriteLoading={isFavoriteLoading}
         onFavoriteToggle={handleFavoriteToggle}
         onEditTitle={() => setEditTitleOpen(true)}
         onBack={handleBack}

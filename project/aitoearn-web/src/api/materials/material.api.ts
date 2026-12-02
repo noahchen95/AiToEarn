@@ -334,14 +334,12 @@ export async function apiGetMaterialList(groupId: string, pageNo: number, pageSi
     params.useCount = filters.useCount
   const res = await http.get<MaterialListVo>(`material/list/${pageNo}/${pageSize}`, params)
 
-  const list = res?.data?.list
   // 兼容代码，图文草稿补封面
-  if (list && list.length > 0) {
-    list.map((item) => {
-      if (item.mediaList[0].type === 'img') {
-        item.coverUrl = item.mediaList[0].url
-      }
-    })
+  for (const item of res?.data?.list ?? []) {
+    const firstMedia = item.mediaList[0]
+    if (firstMedia?.type === 'img') {
+      item.coverUrl = firstMedia.url
+    }
   }
   return res
 }

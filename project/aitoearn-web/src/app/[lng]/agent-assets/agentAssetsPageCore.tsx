@@ -177,7 +177,7 @@ export function AgentAssetsPageCore() {
                 {t('agentAssets.noAssetsDesc')}
               </p>
               <Button asChild className="cursor-pointer">
-                <Link href="/chat">{t('agentAssets.goToChat')}</Link>
+                <Link href="/ai-social">{t('agentAssets.goToChat')}</Link>
               </Button>
             </div>
           ) : (
