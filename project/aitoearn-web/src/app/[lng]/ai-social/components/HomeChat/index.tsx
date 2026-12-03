@@ -16,7 +16,7 @@ import { useMediaUpload } from '@/hooks/useMediaUpload'
 import { usePlatformInfoList } from '@/hooks/usePlatformMetadata'
 import { useAccountStore } from '@/store/account'
 import { useAgentStore } from '@/store/agent'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 
 import { navigateToLogin } from '@/utils/auth'
 import { cn } from '@/utils/className'
@@ -54,7 +54,7 @@ export const HomeChat = forwardRef<IHomeChatRef, IHomeChatProps>(
     const router = useRouter()
     const platformList = usePlatformInfoList('publish')
     const { lng } = useParams()
-    const token = useUserStore(state => state.token)
+    const isSignedIn = useUserStore(selectIsSignedIn)
 
     // 获取默认提示文本
     const defaultPrompt
@@ -116,12 +116,12 @@ export const HomeChat = forwardRef<IHomeChatRef, IHomeChatProps>(
 
     // 处理添加账号点击 - 未登录时跳转登录页
     const handleAddChannelClick = useCallback(() => {
-      if (!token) {
+      if (!isSignedIn) {
         navigateToLogin()
         return
       }
       openConnectList()
-    }, [token, openConnectList])
+    }, [isSignedIn, openConnectList])
 
     // 使用媒体上传 Hook
     const {
@@ -248,7 +248,7 @@ export const HomeChat = forwardRef<IHomeChatRef, IHomeChatProps>(
     /** 处理发送消息 */
     const handleSend = useCallback(async () => {
       // 检查登录状态 - 未登录时存储 pendingTask 后跳转登录页
-      if (!token) {
+      if (!isSignedIn) {
         // 如果用户没有输入，使用占位符文案
         const actualPrompt = inputValue.trim() || defaultPrompt
         sessionStorage.setItem('pendingTask', JSON.stringify({ prompt: actualPrompt, medias }))
@@ -265,7 +265,7 @@ export const HomeChat = forwardRef<IHomeChatRef, IHomeChatProps>(
 
       // 执行发送逻辑
       doSend()
-    }, [token, doSend, inputValue, defaultPrompt, medias, lng])
+    }, [isSignedIn, doSend, inputValue, defaultPrompt, medias, lng])
 
     return (
       <div className={cn('w-full max-w-3xl mx-auto', className)}>

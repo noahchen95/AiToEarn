@@ -19,7 +19,7 @@ import { useTransClient } from '@/app/i18n/client'
 import TaskHistoryList from '@/components/Chat/TaskHistoryList'
 import { MediaPreview } from '@/components/common/MediaPreview'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useUserStore } from '@/store'
+import { selectIsSignedIn, useUserStore } from '@/store'
 import { convertAssetToMediaItem } from '@/utils/agent/asset'
 import { getOssUrl } from '@/utils/oss'
 import { MediaPreviewList } from './components/MediaPreviewList'
@@ -41,10 +41,10 @@ export function TaskPreview({ limit = 4, className }: ITaskPreviewProps) {
   const { t } = useTransClient('chat')
   const { lng } = useParams()
 
-  const { _hasHydrated, token } = useUserStore(
+  const { _hasHydrated, isSignedIn } = useUserStore(
     useShallow(state => ({
       _hasHydrated: state._hasHydrated,
-      token: state.token,
+      isSignedIn: selectIsSignedIn(state),
     })),
   )
 
@@ -152,7 +152,7 @@ export function TaskPreview({ limit = 4, className }: ITaskPreviewProps) {
     if (!_hasHydrated)
       return
 
-    if (token) {
+    if (isSignedIn) {
       // 加载任务列表
       loadTasks()
       // 加载 AI 生成素材
@@ -165,7 +165,7 @@ export function TaskPreview({ limit = 4, className }: ITaskPreviewProps) {
         setAgentState(prev => ({ ...prev, isLoading: false }))
       })
     }
-  }, [_hasHydrated, token, loadTasks, loadAgentAssets])
+  }, [_hasHydrated, isSignedIn, loadTasks, loadAgentAssets])
 
   /** 获取浏览全部链接 */
   const getViewAllLink = (tab: TabValue): string => {

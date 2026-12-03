@@ -15,7 +15,7 @@ import { useTransClient } from '@/app/i18n/client'
 import { useLoginMethods } from '@/app/layout/shared/loginMethods'
 import logo from '@/assets/images/logo.png'
 import { useGetClientLng } from '@/hooks/useSystem'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 
 import { EmailLoginForm } from './EmailLoginForm'
 
@@ -27,7 +27,8 @@ const fadeInUp = {
 
 export default function LoginContent() {
   const router = useRouter()
-  const { token, _hasHydrated } = useUserStore()
+  const isSignedIn = useUserStore(selectIsSignedIn)
+  const hasHydrated = useUserStore(state => state._hasHydrated)
   const { t } = useTransClient('login')
   const lng = useGetClientLng()
   const home = `/${lng}`
@@ -36,13 +37,13 @@ export default function LoginContent() {
 
   // 已登录用户重定向
   useEffect(() => {
-    if (_hasHydrated && token) {
+    if (hasHydrated && isSignedIn) {
       router.replace(home)
     }
-  }, [_hasHydrated, token, router, home])
+  }, [hasHydrated, isSignedIn, router, home])
 
   // 在 hydration 完成前或已登录时显示空白（避免闪烁）
-  if (!_hasHydrated || token) {
+  if (!hasHydrated || isSignedIn) {
     return null
   }
 

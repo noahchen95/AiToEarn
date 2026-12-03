@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/utils/className'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 import { getOssUrl } from '@/utils/oss'
 
 /** 用户头像组件 */
@@ -70,10 +70,10 @@ function UserAvatar({
 }
 
 export function UserSection({ collapsed, onLogin, onOpenSettings }: UserSectionProps) {
-  const token = useUserStore(state => state.token)
+  const isSignedIn = useUserStore(selectIsSignedIn)
   const { t } = useTransClient('common')
 
-  if (token) {
+  if (isSignedIn) {
     return <UserAvatar collapsed={collapsed} onOpenSettings={onOpenSettings} />
   }
 

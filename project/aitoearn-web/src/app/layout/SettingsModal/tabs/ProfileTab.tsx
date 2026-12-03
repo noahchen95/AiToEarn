@@ -25,6 +25,8 @@ interface ProfileTabProps {
 export function ProfileTab(_props: ProfileTabProps) {
   const { t } = useTransClient('settings')
   const { t: tCommon } = useTransClient('common')
+  const ownerSession = useUserStore(state => state.ownerSessionVerified)
+  const lang = useUserStore(state => state.lang)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const { userInfo, getUserInfo } = useUserStore(
@@ -221,6 +223,11 @@ export function ProfileTab(_props: ProfileTabProps) {
 
       {/* Docs & GitHub Stars */}
       <div className="flex flex-wrap items-center gap-3">
+        {ownerSession && (
+          <Button asChild variant="outline" size="sm">
+            <a href="/owner/signout">{lang === 'zh-CN' ? '退出登录' : 'Sign out'}</a>
+          </Button>
+        )}
         <Button asChild variant="outline" size="sm">
           <a href="https://docs.aitoearn.ai/" target="_blank" rel="noopener noreferrer">
             {tCommon('docs')}

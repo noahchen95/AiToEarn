@@ -5,7 +5,7 @@ import type { MobileUserSectionProps } from '../types'
 import { useTransClient } from '@/app/i18n/client'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 import { navigateToLogin } from '@/utils/auth'
 import { getOssUrl } from '@/utils/oss'
 
@@ -14,7 +14,7 @@ export function MobileUserSection({
   onOpenSettings,
 }: MobileUserSectionProps) {
   const { t } = useTransClient('common')
-  const token = useUserStore(state => state.token)
+  const isSignedIn = useUserStore(selectIsSignedIn)
   const userInfo = useUserStore(state => state.userInfo)
 
   const handleLogin = () => {
@@ -22,7 +22,7 @@ export function MobileUserSection({
     navigateToLogin()
   }
 
-  if (token && userInfo) {
+  if (isSignedIn && userInfo) {
     const handleClick = () => {
       onClose()
       onOpenSettings()

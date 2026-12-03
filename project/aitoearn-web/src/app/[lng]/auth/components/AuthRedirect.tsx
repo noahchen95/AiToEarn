@@ -9,21 +9,24 @@
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useLoginDialogStore } from '@/store/login-dialog'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 
 export default function AuthRedirect() {
-  const token = useUserStore(state => state.token)
+  const isSignedIn = useUserStore(selectIsSignedIn)
+  const hasHydrated = useUserStore(state => state._hasHydrated)
   const router = useRouter()
 
   useEffect(() => {
-    if (token) {
+    if (!hasHydrated)
+      return
+    if (isSignedIn) {
       router.replace('/')
     }
     else {
       router.replace('/')
       useLoginDialogStore.getState().openLoginDialog()
     }
-  }, [token, router])
+  }, [hasHydrated, isSignedIn, router])
 
   return null
 }

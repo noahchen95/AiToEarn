@@ -32,7 +32,7 @@ const fetchService = new FetchService({
     const token = authToken ?? useUserStore.getState().token
     requestParams.headers = {
       ...(requestParams.headers || {}),
-      Authorization: token ? `Bearer ${token}` : '',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     }
 
     // 添加语言头

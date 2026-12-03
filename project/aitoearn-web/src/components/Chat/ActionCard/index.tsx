@@ -18,7 +18,7 @@ import { useAccountStore } from '@/store'
 import { useAgentStore } from '@/store/agent'
 import { ActionRegistry } from '@/store/agent/handlers/action.handlers'
 import { PluginStatus, usePluginStore } from '@/store/plugin'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 import { navigateToLogin } from '@/utils/auth'
 import { cn } from '@/utils/className'
 import { toast } from '@/utils/ui/toast'
@@ -74,7 +74,7 @@ export function ActionCard({ action, className }: IActionCardProps) {
   const pathname = usePathname()
   const { lng } = useParams()
   const { t } = useTransClient('chat')
-  const token = useUserStore(state => state.token)
+  const isSignedIn = useUserStore(selectIsSignedIn)
 
   // Agent store 方法
   const { continueTask } = useAgentStore()
@@ -230,7 +230,7 @@ export function ActionCard({ action, className }: IActionCardProps) {
         return
       case 'createChannel':
         // 未登录时跳转登录页
-        if (!token) {
+        if (!isSignedIn) {
           toast.warning(t('home.loginRequired') || 'Please login first')
           navigateToLogin()
           return

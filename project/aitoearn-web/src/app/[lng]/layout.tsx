@@ -54,9 +54,12 @@ export default async function RootLayout({
   params: Promise<{ lng: string }>
 }>) {
   const { lng } = await params
-  const autoLoginToken = process.env.AUTO_LOGIN_TOKEN?.trim() || undefined
-  const emailLoginEnabled = process.env.ENABLE_EMAIL_LOGIN?.trim() === 'true'
-  const googleClientId = process.env.GOOGLE_LOGIN_CLIENT_ID?.trim() || undefined
+  const ownerSessionMode = process.env.OWNER_SESSION_MODE?.trim() === 'true'
+  // Only the trusted gateway may supply this header. It protects pages and APIs independently.
+  const ownerSessionVerified = ownerSessionMode && (await headers()).get('x-aitoearn-owner-session') === '1'
+  const autoLoginToken = ownerSessionMode ? undefined : process.env.AUTO_LOGIN_TOKEN?.trim() || undefined
+  const emailLoginEnabled = !ownerSessionMode && process.env.ENABLE_EMAIL_LOGIN?.trim() === 'true'
+  const googleClientId = ownerSessionMode ? undefined : process.env.GOOGLE_LOGIN_CLIENT_ID?.trim() || undefined
 
   return (
     <html lang={lng} dir={dir(lng)} suppressHydrationWarning>
@@ -72,17 +75,22 @@ export default async function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        {/* Rewardful 脚本 */}
-        <Script
-          id="rewardful-init"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,r){w._rwq=r;w[r]=w[r]||function(){(w[r].q=w[r].q||[]).push(arguments)}})(window,'rewardful');`,
-          }}
-        />
-        <Script src="https://r.wdfl.co/rw.js" data-rewardful="ded70f" strategy="afterInteractive" />
+        {!ownerSessionMode && (
+          <>
+            <Script
+              id="rewardful-init"
+              strategy="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: `(function(w,r){w._rwq=r;w[r]=w[r]||function(){(w[r].q=w[r].q||[]).push(arguments)}})(window,'rewardful');`,
+              }}
+            />
+            <Script src="https://r.wdfl.co/rw.js" data-rewardful="ded70f" strategy="afterInteractive" />
+          </>
+        )}
         <Providers
           lng={lng}
+          ownerSessionMode={ownerSessionMode}
+          ownerSessionVerified={ownerSessionVerified}
           autoLoginToken={autoLoginToken}
           emailLoginEnabled={emailLoginEnabled}
           googleClientId={googleClientId}

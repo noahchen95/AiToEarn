@@ -18,7 +18,7 @@ import type { ITaskInstanceContext, ISSECallbacks as ITaskSSECallbacks } from '.
 import type { MessageUtils } from './utils/message'
 import type { IAgentRefs } from './utils/refs'
 import { agentApi } from '@/api/ai/ai.api'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 import { toast } from '@/utils/ui/toast'
 import { getDefaultTaskData, getInitialState } from './agent.state'
 import { TaskInstance } from './task-instance'
@@ -166,8 +166,7 @@ export function createStoreMethods(ctx: IMethodsContext) {
       refs.t.value = t
 
       // 检查登录状态
-      const currentToken = useUserStore.getState().token
-      if (!currentToken) {
+      if (!selectIsSignedIn(useUserStore.getState())) {
         onLoginRequired?.()
         return null
       }

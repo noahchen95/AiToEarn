@@ -19,7 +19,7 @@ import { useIsMobile } from '@/hooks/useIsMobile'
 import { useRegionSortedPlatforms } from '@/hooks/usePlatformMetadata'
 import { useAccountStore } from '@/store/account'
 import { isPlatformComingSoon, isPlatformRegionLimited } from '@/store/platformMetadata/utils'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 import { navigateToLogin } from '@/utils/auth'
 import { confirmPlatformRegionRedirect } from '@/utils/region/redirect'
 import { confirm } from '@/utils/ui/confirm'
@@ -48,11 +48,7 @@ export function ConnectChannelList() {
     })),
   )
 
-  const { token } = useUserStore(
-    useShallow(state => ({
-      token: state.token,
-    })),
-  )
+  const isSignedIn = useUserStore(selectIsSignedIn)
 
   // 返回主页
   const handleBack = () => {
@@ -81,7 +77,7 @@ export function ConnectChannelList() {
     }
 
     // 未登录时关闭频道弹框并跳转登录页
-    if (!token) {
+    if (!isSignedIn) {
       closeModal()
       navigateToLogin()
       return

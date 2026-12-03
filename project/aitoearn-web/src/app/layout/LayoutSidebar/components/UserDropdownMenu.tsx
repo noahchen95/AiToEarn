@@ -26,7 +26,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { useUserStore } from '@/store/user'
+import { selectIsSignedIn, useUserStore } from '@/store/user'
 import { navigateToLogin } from '@/utils/auth'
 import { cn } from '@/utils/className'
 import { getOssUrl } from '@/utils/oss'
@@ -193,7 +193,7 @@ function LoggedInMenuContent({
 }
 
 export function UserDropdownMenu({ collapsed, onOpenSettings }: UserDropdownMenuProps) {
-  const token = useUserStore(state => state.token)
+  const isSignedIn = useUserStore(selectIsSignedIn)
   const userInfo = useUserStore(state => state.userInfo)
   const hasHydrated = useUserStore(state => state._hasHydrated)
   const { t } = useTransClient('common')
@@ -208,7 +208,7 @@ export function UserDropdownMenu({ collapsed, onOpenSettings }: UserDropdownMenu
   }
 
   // 未登录状态显示登录按钮
-  if (!token) {
+  if (!isSignedIn) {
     const handleLogin = () => navigateToLogin()
 
     if (collapsed) {

@@ -1,0 +1,14 @@
+proxy_set_header Host fabu.hnqct.cn;
+proxy_set_header X-Forwarded-Host fabu.hnqct.cn;
+proxy_set_header X-Forwarded-Proto https;
+proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+proxy_set_header X-Real-IP $http_x_real_ip;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection $connection_upgrade;
+proxy_set_header Authorization $owner_bearer;
+proxy_set_header Cookie '';
+proxy_set_header X-Api-Key '';
+proxy_set_header X-Aitoearn-Owner-Session '';
+proxy_set_header X-Aitoearn-Backend-Authorization '';
+proxy_hide_header Set-Cookie;
+proxy_hide_header Authorization;
