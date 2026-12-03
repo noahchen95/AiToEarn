@@ -141,7 +141,7 @@ export function Providers({
       <PluginPublishingFloatButton />
       <WechatBrowserOverlay />
       <LoginDialog />
-      <ConfigManagerDialog open={configManagerOpen} onClose={closeConfigManagerDialog} />
+      {!ownerSessionMode && <ConfigManagerDialog open={configManagerOpen} onClose={closeConfigManagerDialog} />}
       <SettingsModal open={settingsVisible} onClose={closeSettings} defaultTab={settingsDefaultTab} />
       {(!ownerSessionMode || authInitialized) && children}
     </LoginMethodsContext.Provider>

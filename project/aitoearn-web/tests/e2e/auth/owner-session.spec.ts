@@ -62,6 +62,7 @@ test('verified owner uses the gateway API and can open gateway sign-out', async 
   await page.goto(`${baseURL}/en/accounts`)
   const profile = page.getByTestId('sidebar-user-trigger')
   await expect(profile).toContainText('Verified owner')
+  await expect(page.getByTestId('sidebar-config-manager')).toHaveCount(0)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('User') ?? 'null')?.state)).toEqual({ sidebarCollapsed: false })
   await profile.click()
@@ -69,4 +70,23 @@ test('verified owner uses the gateway API and can open gateway sign-out', async 
   await expect(signOut).toHaveAttribute('href', '/owner/signout')
   await signOut.click()
   await expect(page).toHaveURL(`${baseURL}/owner/signout`)
+})
+
+test('owner mode reports business errors without linking to server configuration', async ({ page }) => {
+  test.skip(!ownerMode, 'Requires the local web server in owner mode')
+  await page.route(`${baseURL}/en/accounts`, route => route.continue({
+    headers: { ...route.request().headers(), 'x-aitoearn-owner-session': '1' },
+  }))
+  await page.route('**/api/user/mine', route => route.fulfill({
+    json: { code: 0, data: { id: 'owner-id', name: 'Verified owner' } },
+  }))
+  await page.route('**/api/v2/channels/accounts', route => route.fulfill({
+    json: { code: 500, message: 'Fixture: channel list unavailable' },
+  }))
+
+  await page.goto(`${baseURL}/en/accounts`)
+  const warning = page.getByRole('status').filter({ hasText: 'Fixture: channel list unavailable' })
+  await expect(warning).toBeVisible()
+  await expect(warning.getByRole('button')).toHaveCount(1)
+  await expect(warning.getByRole('button', { name: 'Close notification' })).toBeVisible()
 })

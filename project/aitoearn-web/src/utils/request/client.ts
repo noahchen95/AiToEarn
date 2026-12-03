@@ -117,7 +117,7 @@ function createConfigManagerTip() {
   )
 }
 
-function createApiErrorContent(message: string, details: string[] = [], showConfigTip = true) {
+function createApiErrorContent(message: string, details: string[] = []) {
   return createElement(
     'div',
     { className: 'flex flex-col gap-1' },
@@ -129,7 +129,7 @@ function createApiErrorContent(message: string, details: string[] = [], showConf
           details.slice(0, 4).map(detail => createElement('li', { key: detail }, detail)),
         )
       : null,
-    showConfigTip ? createConfigManagerTip() : null,
+    useUserStore.getState().ownerSessionMode ? null : createConfigManagerTip(),
   )
 }
 

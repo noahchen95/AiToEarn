@@ -61,6 +61,7 @@ import { useConfigManagerDialogStore } from '@/store/configManagerDialog'
 ```
 
 - UI 实现在 `src/app/layout/ConfigManagerDialog/`。
+- `OWNER_SESSION_MODE` 下，公网网关不开放 Server/AI 配置接口；前端不挂载弹窗，也不显示侧边栏入口及错误提示中的配置链接。网关仍负责实际访问控制。
 - 弹框内将后端配置对象转换为可编辑表单，不直接暴露 JSON 编辑。
 - 保存后可重启服务，并通过账号列表接口确认服务恢复。
 

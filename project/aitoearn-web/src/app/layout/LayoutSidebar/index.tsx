@@ -22,6 +22,7 @@ import { MyChannelsEntry } from './components/BottomSection/MyChannelsEntry'
 function LayoutSidebar() {
   const { currRouter, isAuthPage } = useNavigationLogic()
   const visibleRoutes = useVisibleRouterData()
+  const ownerSessionMode = useUserStore(state => state.ownerSessionMode)
 
   // 获取侧边栏状态和设置方法
   const { sidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed } = useUserStore(
@@ -65,10 +66,11 @@ function LayoutSidebar() {
 
       {/* 底部固定区域 - 不随滚动 */}
       <div className="flex-shrink-0">
-        {/* 配置管理入口 */}
-        <div className="pb-1 flex flex-1">
-          <ConfigManagerEntry collapsed={collapsed} />
-        </div>
+        {!ownerSessionMode && (
+          <div className="pb-1 flex flex-1">
+            <ConfigManagerEntry collapsed={collapsed} />
+          </div>
+        )}
 
         {/* 我的频道入口 */}
         <div className="pb-1 flex flex-1">
